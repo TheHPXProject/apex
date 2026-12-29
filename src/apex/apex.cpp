@@ -1813,7 +1813,7 @@ void finalize(void)
     /* this causes problems with APPLE, but that's ok because it's mostly
      * a problem with linux threaded runtimes when the main thread exits
      * before the worker threads have finished */
-#if !defined(__APPLE__)
+#if !defined(__APPLE__) && !defined(APEX_HAVE_HPX)
     {
         std::unique_lock<std::mutex> l(instance->thread_instance_mutex);
         if (!instance->known_threads.empty()) {
@@ -1845,7 +1845,9 @@ void finalize(void)
         if (top_profiler->tt_ptr->previous_task == nullptr) { break; }
         top_profiler = thread_instance::instance().get_current_profiler();
     }
+#if !defined(APEX_HAVE_HPX)
     thread_instance::instance().clear_known_tasks();
+#endif
     /* Signal the other threads that have open profiles to exit */
     if (apex_options::top_level_os_threads()) {
         //apex_signal_all_threads();

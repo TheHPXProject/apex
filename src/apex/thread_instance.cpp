@@ -336,9 +336,11 @@ void thread_instance::clear_current_profiler(
 
     void thread_instance::clear_known_tasks(void) {
         //std::cout << "Thread " << _id << " clearing " << known_tasks.size() << " tasks..." << std::endl;
-        for (auto task = known_tasks.begin() ; task != known_tasks.end() ; task++) {
-            if ((*task)->state == task_wrapper::RUNNING) {
-                stop((*task));
+        // stop() erases the task from known_tasks, so walk a copy
+        auto const tasks = known_tasks;
+        for (auto const& task : tasks) {
+            if (task->state == task_wrapper::RUNNING) {
+                stop(task);
             }
         }
     }
